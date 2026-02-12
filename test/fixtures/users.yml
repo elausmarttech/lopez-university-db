@@ -1,0 +1,14 @@
+# Minimal fixtures; use unique emails in tests to avoid conflicts.
+one:
+  email: one@example.com
+  encrypted_password: $2a$04$wLGOW9IpNs09MpHi/e75B.i.c.opdagLVfi8aoT4n/Fhjwbhx.h.e
+  first_name: One
+  last_name: User
+  role: 0
+
+two:
+  email: two@example.com
+  encrypted_password: $2a$04$wLGOW9IpNs09MpHi/e75B.i.c.opdagLVfi8aoT4n/Fhjwbhx.h.e
+  first_name: Two
+  last_name: User
+  role: 0

@@ -1,0 +1,53 @@
+module Admin
+  class CoursesController < BaseController
+    before_action :set_course, only: [:show, :update, :destroy]
+
+    def index
+      render json: Course.order(created_at: :desc).as_json(only: [:id, :title, :description, :default, :created_at, :updated_at])
+    end
+
+    def show
+      render json: course_with_items(@course)
+    end
+
+    def create
+      @course = Course.new(course_params)
+      if @course.save
+        render json: course_with_items(@course), status: :created
+      else
+        render json: { errors: @course.errors.full_messages }, status: :unprocessable_entity
+      end
+    end
+
+    def update
+      if @course.update(course_params)
+        render json: course_with_items(@course)
+      else
+        render json: { errors: @course.errors.full_messages }, status: :unprocessable_entity
+      end
+    end
+
+    def destroy
+      @course.destroy
+      head :no_content
+    end
+
+    private
+
+    def set_course
+      @course = Course.find(params[:id])
+    end
+
+    def course_params
+      params.require(:course).permit(:title, :description, :default)
+    end
+
+    def course_with_items(course)
+      items = course.course_items.includes(:item).order(:position).map do |ci|
+        t = ci.item.is_a?(Lesson) ? "Lesson" : "Quiz"
+        { id: ci.id, position: ci.position, item_type: ci.item_type, item_id: ci.item_id, item: { title: ci.item.title, type: t } }
+      end
+      course.as_json(only: [:id, :title, :description, :default, :created_at, :updated_at]).merge("course_items" => items)
+    end
+  end
+end

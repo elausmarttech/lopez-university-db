@@ -1,0 +1,10 @@
+# Fixtures for course_assignments references; integration tests create their own courses.
+one:
+  title: Course One
+  description: Fixture course one
+  default: false
+
+two:
+  title: Course Two
+  description: Fixture course two
+  default: false
