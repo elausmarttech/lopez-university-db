@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_02_11_204902) do
+ActiveRecord::Schema[8.0].define(version: 2026_02_13_203147) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -62,6 +62,17 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_11_204902) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["jti"], name: "index_jwt_denylist_on_jti"
+  end
+
+  create_table "lesson_sections", force: :cascade do |t|
+    t.bigint "lesson_id", null: false
+    t.integer "position", default: 0, null: false
+    t.string "title", null: false
+    t.text "content", null: false
+    t.string "video", default: "https://lopezinsurance.h5p.com/content/1292822698066434728/embed"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["lesson_id"], name: "index_lesson_sections_on_lesson_id"
   end
 
   create_table "lessons", force: :cascade do |t|
@@ -129,6 +140,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_11_204902) do
   add_foreign_key "course_assignments", "courses"
   add_foreign_key "course_assignments", "users"
   add_foreign_key "course_items", "courses"
+  add_foreign_key "lesson_sections", "lessons"
   add_foreign_key "lessons", "courses"
   add_foreign_key "questions", "quizzes"
   add_foreign_key "quiz_attempts", "quizzes"

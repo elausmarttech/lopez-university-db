@@ -9,7 +9,7 @@ class CoursesController < ApplicationController
   def show
     course = Course.find(params[:id])
     return head :not_found unless can_access_course?(course)
-    items = course.course_items.includes(:item).order(:position)
+    items = course.course_items.includes(item: :lesson_sections).order(:position)
     completed_ids = course.completed_item_ids_for(current_user)
     render json: course_show_json(course, items, completed_ids)
   end
@@ -82,10 +82,11 @@ class CoursesController < ApplicationController
         title: ci.item.title,
         completed: completed_ids.include?(ci.id)
       }
-      # Include lesson content and video for all lessons (completed or not)
+      # Include lesson content, video, and sections (1.1, 1.2, …) for all lessons
       if ci.item.is_a?(Lesson)
         item_data["content"] = ci.item.content
         item_data["video"] = ci.item.video
+        item_data["lesson_sections"] = ci.item.lesson_sections.order(:position).as_json(only: [:id, :position, :title, :content, :video])
       end
       item_data
     end
@@ -97,13 +98,20 @@ class CoursesController < ApplicationController
   end
 
   def current_item_json(item)
+    lesson_payload = if item.item.is_a?(Lesson)
+      item.item.as_json(only: [:id, :title, :content, :video]).merge(
+        "lesson_sections" => item.item.lesson_sections.order(:position).as_json(only: [:id, :position, :title, :content, :video])
+      )
+    else
+      { id: item.item.id, title: item.item.title }
+    end
     {
       id: item.id,
       course_id: item.course_id,
       position: item.position,
       item_type: item.item_type,
       item_id: item.item_id,
-      item: item.item.is_a?(Lesson) ? item.item.as_json(only: [:id, :title, :content, :video]) : { id: item.item.id, title: item.item.title }
+      item: lesson_payload
     }
   end
 end

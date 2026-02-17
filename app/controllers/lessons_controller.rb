@@ -26,7 +26,8 @@ class LessonsController < ApplicationController
       return render json: { error: "Complete previous items first" }, status: :forbidden
     end
     
-    render json: @lesson.as_json(only: [:id, :course_id, :title, :content, :video, :created_at, :updated_at])
+    sections = @lesson.lesson_sections.order(:position).as_json(only: [:id, :position, :title, :content, :video])
+    render json: @lesson.as_json(only: [:id, :course_id, :title, :content, :video, :created_at, :updated_at]).merge("lesson_sections" => sections)
   end
 
   private

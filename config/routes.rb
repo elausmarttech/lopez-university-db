@@ -17,7 +17,9 @@ Rails.application.routes.draw do
   namespace :admin do
     resources :users
     resources :courses do
-      resources :lessons
+      resources :lessons do
+        resources :lesson_sections, only: [:index, :show, :create, :update, :destroy]
+      end
       resources :quizzes do
         resources :questions do
           post :reorder, on: :collection

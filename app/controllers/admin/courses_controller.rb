@@ -3,7 +3,14 @@ module Admin
     before_action :set_course, only: [:show, :update, :destroy]
 
     def index
-      render json: Course.order(created_at: :desc).as_json(only: [:id, :title, :description, :default, :created_at, :updated_at])
+      courses = Course.order(created_at: :desc).includes(:lessons, :quizzes, :course_assignments)
+      render json: courses.map { |c|
+        c.as_json(only: [:id, :title, :description, :default, :created_at, :updated_at]).merge(
+          "lessons_count" => c.lessons.size,
+          "quizzes_count" => c.quizzes.size,
+          "students_count" => c.course_assignments.size
+        )
+      }
     end
 
     def show

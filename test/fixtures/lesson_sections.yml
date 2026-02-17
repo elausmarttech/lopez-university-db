@@ -1,0 +1,1 @@
+# No default lesson_sections; lessons are created in tests. Sections can be created in test setup when needed.
