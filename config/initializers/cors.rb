@@ -5,7 +5,7 @@
 # Multiple origins: comma-separated. Default includes Render frontend + localhost for dev.
 cors_origins = ENV.fetch(
   "CORS_ORIGINS",
-  "https://lopez-academy-dev.onrender.com,http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://127.0.0.1:3000"
+  "https://lopez-academy-dev.onrender.com,http://localhost:4321,http://127.0.0.1:4321,http://localhost:3000,http://127.0.0.1:3000"
 ).split(",").map(&:strip).reject(&:empty?)
 cors_origins = ["*"] if cors_origins.empty?
 

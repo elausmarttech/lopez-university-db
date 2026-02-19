@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Course < ApplicationRecord
+  belongs_to :header_image, class_name: "CourseHeaderImage", optional: true
+
   has_many :lessons, dependent: :destroy
   has_many :quizzes, dependent: :destroy
   has_many :course_items, -> { order(:position) }, dependent: :destroy

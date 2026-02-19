@@ -27,7 +27,9 @@ class LessonsController < ApplicationController
     end
     
     sections = @lesson.lesson_sections.order(:position).as_json(only: [:id, :position, :title, :content, :video])
-    render json: @lesson.as_json(only: [:id, :course_id, :title, :content, :video, :created_at, :updated_at]).merge("lesson_sections" => sections)
+    payload = @lesson.as_json(only: [:id, :course_id, :title, :content, :video, :created_at, :updated_at]).merge("lesson_sections" => sections)
+    payload["completed_section_ids"] = current_user.lesson_section_completions.where(lesson_section: @lesson.lesson_sections).pluck(:lesson_section_id) if @lesson.lesson_sections.any?
+    render json: payload
   end
 
   private

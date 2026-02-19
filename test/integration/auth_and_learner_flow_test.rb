@@ -145,4 +145,14 @@ class AuthAndLearnerFlowTest < ActionDispatch::IntegrationTest
     assert_not @user.completions.where(course_item: course_item_quiz, passed: true).exists?
   end
 
+  test "lesson video is persisted on admin update and returned by learner endpoint" do
+    custom_url = "https://lopezinsurance.h5p.com/content/1292827157154259388/embed"
+    patch admin_course_lesson_url(@course, @lesson1), params: { lesson: { title: @lesson1.title, content: @lesson1.content, video: custom_url } }, headers: jwt_headers(@admin), as: :json
+    assert_response :success
+    assert_equal custom_url, response.parsed_body["video"]
+
+    get course_lesson_url(@course, @lesson1), headers: jwt_headers(@user), as: :json
+    assert_response :success
+    assert_equal custom_url, response.parsed_body["video"]
+  end
 end

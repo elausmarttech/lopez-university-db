@@ -2,6 +2,7 @@
 
 class LessonSection < ApplicationRecord
   belongs_to :lesson
+  has_many :lesson_section_completions, dependent: :destroy
 
   validates :title, presence: true
   validates :content, presence: true

@@ -7,7 +7,17 @@ class QuizzesController < ApplicationController
     unless can_access_quiz?(quiz)
       return render json: { error: "Complete previous items first" }, status: :forbidden
     end
-    render json: quiz_show_json(quiz)
+    payload = quiz_show_json(quiz)
+
+    # Review mode: only after the user has passed/completed this quiz.
+    attempt = latest_passed_attempt_for(quiz)
+    if attempt
+      payload["score"] = attempt.score
+      payload["passed"] = true
+      payload["question_results"] = question_results_for_attempt(quiz, attempt)
+    end
+
+    render json: payload
   end
 
   def submit
@@ -18,8 +28,10 @@ class QuizzesController < ApplicationController
     end
 
     answers = params.require(:answers).permit!.to_h
-    score = compute_score(quiz, answers)
-    attempt = current_user.quiz_attempts.create!(quiz: quiz, score: score)
+    score, question_results, normalized_answers = compute_score_and_results(quiz, answers)
+    attempt = current_user.quiz_attempts.build(quiz: quiz, score: score)
+    attempt.answers = normalized_answers if attempt.respond_to?(:answers=)
+    attempt.save!
 
     if attempt.passed
       course_item = CourseItem.find_by(item: quiz)
@@ -35,7 +47,8 @@ class QuizzesController < ApplicationController
       passed: attempt.passed,
       message: attempt.passed ? "Quiz passed" : "Score below 70%. You can try again.",
       next_item: next_item ? { id: next_item.id, item_type: next_item.item_type, item_id: next_item.item_id, title: next_item.item.title } : nil,
-      course_complete: next_item.nil? && attempt.passed
+      course_complete: next_item.nil? && attempt.passed,
+      question_results: question_results
     }
   end
 
@@ -53,11 +66,40 @@ class QuizzesController < ApplicationController
     course_item && completed.include?(course_item.id)
   end
 
-  def compute_score(quiz, answers)
+  def latest_passed_attempt_for(quiz)
+    current_user.quiz_attempts.where(quiz: quiz, passed: true).order(created_at: :desc).first
+  end
+
+  def question_results_for_attempt(quiz, attempt)
     questions = quiz.questions.order(:position)
-    return 0 if questions.empty?
-    correct = questions.count { |q| q.correct?(answers[q.id.to_s] || answers[q.id]) }
-    (correct.to_f / questions.size * 100).round(2)
+    answers = (attempt.respond_to?(:answers) && attempt.answers) || {}
+    questions.map do |q|
+      user_answer = answers[q.id.to_s] || answers[q.id]
+      {
+        question_id: q.id,
+        correct: q.correct?(user_answer),
+        correct_answer: q.correct_answer.to_s
+      }
+    end
+  end
+
+  def compute_score_and_results(quiz, answers)
+    questions = quiz.questions.order(:position)
+    return [0, [], {}] if questions.empty?
+
+    normalized_answers = answers.to_h.transform_keys(&:to_s)
+    results = questions.map do |q|
+      user_answer = normalized_answers[q.id.to_s]
+      {
+        question_id: q.id,
+        correct: q.correct?(user_answer),
+        correct_answer: q.correct_answer.to_s
+      }
+    end
+
+    correct_count = results.count { |r| r[:correct] }
+    score = (correct_count.to_f / questions.size * 100).round(2)
+    [score, results, normalized_answers]
   end
 
   def quiz_show_json(quiz)

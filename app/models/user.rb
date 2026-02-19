@@ -11,6 +11,8 @@ class User < ApplicationRecord
   has_many :quiz_attempts, dependent: :destroy
   has_many :course_assignments, dependent: :destroy
   has_many :assigned_courses, through: :course_assignments, source: :course
+  has_many :lesson_section_completions, dependent: :destroy
+  has_many :completed_lesson_sections, through: :lesson_section_completions, source: :lesson_section
 
   validates :first_name, presence: true, on: :create
   validates :last_name, presence: true, on: :create

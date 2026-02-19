@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_02_13_203147) do
+ActiveRecord::Schema[8.0].define(version: 2026_02_19_195047) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -36,6 +36,14 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_13_203147) do
     t.index ["user_id"], name: "index_course_assignments_on_user_id"
   end
 
+  create_table "course_header_images", force: :cascade do |t|
+    t.string "google_drive_file_id"
+    t.string "label"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["google_drive_file_id"], name: "index_course_header_images_on_google_drive_file_id"
+  end
+
   create_table "course_items", force: :cascade do |t|
     t.bigint "course_id", null: false
     t.integer "position", default: 0, null: false
@@ -54,6 +62,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_13_203147) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "default", default: false, null: false
+    t.bigint "header_image_id"
+    t.index ["header_image_id"], name: "index_courses_on_header_image_id"
   end
 
   create_table "jwt_denylist", force: :cascade do |t|
@@ -62,6 +72,17 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_13_203147) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["jti"], name: "index_jwt_denylist_on_jti"
+  end
+
+  create_table "lesson_section_completions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "lesson_section_id", null: false
+    t.datetime "completed_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["lesson_section_id"], name: "index_lesson_section_completions_on_lesson_section_id"
+    t.index ["user_id", "lesson_section_id"], name: "idx_on_user_id_lesson_section_id_d86336a0ff", unique: true
+    t.index ["user_id"], name: "index_lesson_section_completions_on_user_id"
   end
 
   create_table "lesson_sections", force: :cascade do |t|
@@ -108,6 +129,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_13_203147) do
     t.boolean "passed", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.jsonb "answers", default: {}, null: false
     t.index ["quiz_id"], name: "index_quiz_attempts_on_quiz_id"
     t.index ["user_id"], name: "index_quiz_attempts_on_user_id"
   end
@@ -140,6 +162,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_13_203147) do
   add_foreign_key "course_assignments", "courses"
   add_foreign_key "course_assignments", "users"
   add_foreign_key "course_items", "courses"
+  add_foreign_key "courses", "course_header_images", column: "header_image_id"
+  add_foreign_key "lesson_section_completions", "lesson_sections"
+  add_foreign_key "lesson_section_completions", "users"
   add_foreign_key "lesson_sections", "lessons"
   add_foreign_key "lessons", "courses"
   add_foreign_key "questions", "quizzes"

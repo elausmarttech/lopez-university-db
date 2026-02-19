@@ -8,6 +8,7 @@ Rails.application.routes.draw do
   resources :courses, only: [:index, :show] do
     get :current_item, on: :member
     post :complete_lesson, on: :member
+    post :complete_lesson_section, on: :member
     resources :lessons, only: [:show]
   end
   resources :quizzes, only: [:show] do
@@ -16,6 +17,7 @@ Rails.application.routes.draw do
 
   namespace :admin do
     resources :users
+    resources :course_header_images, only: [:index], path: "course-header-images"
     resources :courses do
       resources :lessons do
         resources :lesson_sections, only: [:index, :show, :create, :update, :destroy]
