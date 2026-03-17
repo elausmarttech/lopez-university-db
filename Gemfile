@@ -13,7 +13,7 @@ gem "puma", ">= 5.0"
 gem "dotenv-rails"
 
 # Authentication
-gem "devise", "~> 4.9"
+gem "devise", "~> 5.0"
 gem "devise-jwt", "~> 0.11"
 
 # Use Rack CORS for handling Cross-Origin Resource Sharing (CORS)
